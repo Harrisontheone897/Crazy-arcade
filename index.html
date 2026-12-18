@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crazy Arcade</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1220;--panel:#171f31;--line:#303d58;--purple:#7958f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f8ff;font:16px system-ui,Arial,sans-serif}
+header{padding:26px 18px;background:linear-gradient(120deg,#171a40,#44216a,#113a50);border-bottom:1px solid #66549c}
+.wrap{max-width:1100px;margin:auto;padding:18px}h1{font-size:clamp(30px,6vw,48px);margin:0;font-weight:900;letter-spacing:-1px}header p{margin:7px 0 0;color:#d9d9f5}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.stat{min-width:110px}.stat b{display:block;font-size:23px;color:#b9a6ff}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.controls input,.controls select{background:#111827;border:1px solid var(--line);color:white;padding:12px;border-radius:9px;flex:1;min-width:170px}
+button,a.btn{border:0;border-radius:9px;background:var(--purple);color:white;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none}
+button.secondary{background:#2b3650}.filters{display:flex;gap:8px;overflow:auto;padding-bottom:12px}.filters button{white-space:nowrap;background:#29334a}.filters button.active{background:var(--purple)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:11px}.game{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;color:white;padding:0;min-width:0}.game .art{height:83px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#293b62,#38265e)}.game .info{padding:10px}.game small{color:#aab5ca}.game:hover{border-color:#907cff;transform:translateY(-2px)}
+#playArea{margin-top:18px}.hidden{display:none!important}.gamebox{background:#0b1020;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.big{font-size:44px}.scoreline{display:flex;justify-content:space-between;margin:12px 0;color:#d4d9e8}.browserlist{display:flex;gap:9px;flex-wrap:wrap}.browserlist a{color:#c9bcff}
+footer{text-align:center;color:#8d9ab1;padding:30px 10px;font-size:12px}
+@media(max-width:480px){.wrap{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div style="font-size:12px;letter-spacing:3px;color:#d4caff;font-weight:800">THE ULTIMATE ONLINE ARCADE</div><h1>CRAZY <span style="color:#c5b5ff">ARCADE</span> 🎮</h1><p>250 games. One place. Endless fun.</p><div class="stats"><div class="stat"><b>250</b>Games</div><div class="stat"><b id="played">0</b>Played</div><div class="stat"><b id="best">0</b>Top score</div></div></div></header>
+<main class="wrap">
+<section id="library">
+<h2>Find your next game</h2>
+<div class="controls"><input id="search" placeholder="Search all 250 games…" aria-label="Search games"><select id="sort"><option value="all">All categories</option></select></div>
+<div class="filters" id="filters"></div>
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0 13px"><b id="count">250 games</b><button id="random">🎲 Random game</button></div>
+<div class="grid" id="games"></div>
+</section>
+<section id="playArea" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="secondary" id="back">← All games</button><span id="category" style="color:#aab5ca"></span></div>
+<h2 id="gameTitle"></h2><p id="instructions" style="color:#aab5ca"></p>
+<div class="gamebox" id="stage"></div>
+<div class="scoreline"><span id="score">Score: 0</span><span id="personalBest">Best: 0</span></div>
+<p id="message" style="text-align:center;color:#b8c4da"></p><button id="restart" style="width:100%">START / PLAY AGAIN</button>
+</section>
+<section class="panel" style="margin-top:22px">
+<h2 style="margin-top:0">🌐 Gaming browser shortcuts</h2>
+<p style="color:#b5bfd2">Open gaming sites in a new tab. Some sites may restrict embedding or access on certain networks; this page cannot bypass those restrictions.</p>
+<div class="browserlist">
+<a href="https://www.coolmathgames.com/" target="_blank" rel="noopener">Coolmath Games ↗</a>
+<a href="https://www.poki.com/" target="_blank" rel="noopener">Poki ↗</a>
+<a href="https://itch.io/games" target="_blank" rel="noopener">itch.io ↗</a>
+<a href="https://www.kongregate.com/" target="_blank" rel="noopener">Kongregate ↗</a>
+</div>
+</section>
+<section class="panel" style="margin-top:14px"><h3 style="margin-top:0">🏆 Top scores on this device</h3><div id="records" style="color:#b5bfd2">Play a game to start your records.</div></section>
+</main><footer>CRAZY ARCADE • GAME ON!</footer>
+<script>
+const groups=[
+['Racing','🏍️',['Dirt Bike Dash','ATV Mountain Rush','Turbo Street Racer','Monster Truck Mayhem','Drift King','Super Speedway','Desert Rally','Snowmobile Sprint','Rocket Kart','Formula Flash','Neon Highway','Mud Track Madness','Quad Bike Quest','City Traffic Racer','Nitro Racer','Grand Prix Rush','Offroad Explorer','Motorcycle Mayhem','Drag Strip Duel','Speedway Legends','Jungle Rally','Coastal Cruiser','Turbo Taxi','Stunt Track','Ultimate Road Race']],
+['Sports','🏈',['Quarterback Challenge','Touchdown Hero','Field Goal Frenzy','Catch Master','Basketball Blitz','Hoop Stars','Free Throw Frenzy','Soccer Striker','Penalty Kick Pro','Goalkeeper Challenge','Tennis Smash','Baseball Slugger','Hockey Heroes','Golf Challenge','Bowling King','Volleyball Victory','Ping Pong Pro','Dodgeball Dash','Rugby Rush','Skateboard Stars','Snowboard Showdown','Boxing Champion','Track Sprint','Pool Shark','Sports All Stars']],
+['Action','🚀',['Space Dodger','Alien Attack','Ninja Adventure','Robot Rampage','Jungle Escape','Dragon Quest','Laser Runner','Monster Escape','Pirate Adventure','Superhero Sprint','Meteor Mission','Castle Defender','Rocket Rescue','Cyber Chase','Shadow Ninja','Galaxy Guardian','Dungeon Dash','Zombie Maze','Robot Wars','Asteroid Blaster','Magic Quest','Sky Patrol','Firefly Frenzy','Battle Bots','Crystal Caverns']],
+['Puzzle','🧩',['Memory Match','Color Connect','Block Builder','Number Master','Jigsaw Journey','Shape Shifter','Word Search','Maze Master','Sudoku Sprint','Bubble Sort','Tile Twist','Pattern Puzzle','Gem Match','Brain Teaser','Logic Lock','Crossword Quest','Magic Squares','Color Switch','Sliding Puzzle','Number Rush','Picture Pairs','Pipe Connect','Find the Difference','Hidden Objects','Puzzle Planet']],
+['Arcade','👾',['Lightning Click','Target Tapper','Pixel Jumper','Coin Collector','Super Bouncer','Balloon Pop','Stack Attack','Brick Breaker','Paddle Power','Flappy Flyer','Tunnel Rush','Neon Bounce','Pinball Party','Ring Runner','Star Catcher','Rocket Jump','Tower Climber','Candy Catch','Bubble Popper','Speed Tap','Pixel Dash','Sky Hopper','Power Up','Laser Maze','Arcade Hero']],
+['Brain','🧠',['Math Mania','Quick Quiz','Trivia Champion','Memory Master','Brain Builder','Number Ninja','Word Wizard','Fact Finder','Brain Race','Quick Thinker','Equation Express','Riddle Rush','Alphabet Challenge','Count Down','Smart Match','Science Quest','Geography Genius','History Hero','Pattern Pro','Logic Lab','Code Cracker','Word Scramble','Math Dash','Brain Blitz','Quiz Kingdom']],
+['Adventure','🗺️',['Forest Explorer','Ocean Quest','Treasure Island','Lost Temple','Mountain Climber','Safari Adventure','Cave Explorer','Desert Treasure','Magic Forest','River Run','Island Hopper','Polar Expedition','Deep Sea Diver','Jungle Jumper','Volcano Escape','Secret Garden','Castle Quest','Sky Island','Wild West Journey','Arctic Adventure','Underwater World','Ancient Ruins','Moon Explorer','Mystery Mansion','Treasure Hunter']],
+['Casual','🍭',['Farm Frenzy','Pet Paradise','Happy Garden','Pizza Master','Ice Cream Shop','Tiny Chef','Color Splash','Fruit Catch','Bubble Garden','Happy Wheels','Duck Pond','Fishing Fun','Camp Builder','Park Designer','Cookie Craze','Toy Factory','Pet Puzzle','Garden Match','Mini Golf','Balloon Party','Happy Hopper','Fruit Slice','Beach Day','Music Maker','Cozy Town']],
+['Stunts','🏁',['Mega Ramp','Loop the Loop','Impossible Track','Sky Stunt Rider','Bike Flip Challenge','Monster Jump','Canyon Stunts','Rooftop Racer','Extreme Scooter','Wheelie World','Turbo Tricks','Stunt Pilot','Airborne Adventure','Big Air Challenge','Gravity Run','Ramp Master','Trick Shot','Jump City','Wild Wheels','Sky High Racing','Ultimate Backflip','Rocket Stunts','Cliffhanger','Super Launch','Stunt Arena']],
+['Classic','👾',['Retro Invaders','Pac Maze Adventure','Pixel Defender','Space Shooter','Classic Snake','Pong Challenge','Tetris Blocks','Retro Runner','Alien Blaster','Galactic Quest','Pixel Fighter','Astro Patrol','Classic Breakout','Dungeon Crawler','Retro Rally','Super Platformer','Ghost Chase','Star Defender','Mini Miner','Pixel Quest','Arcade Invaders','Classic Jumper','Retro Racer','Super Maze','8-Bit Adventure']]
+];
+const games=groups.flatMap(([cat,icon,names])=>names.map((name,i)=>({name,cat,icon,id:0}))).map((g,i)=>({...g,id:i}));
+let filter='All',query='',current=null,score=0,timer=null,active=false,played=new Set(),best={};
+const $=id=>document.getElementById(id);
+function render(){let list=games.filter(g=>(filter==='All'||g.cat===filter)&&g.name.toLowerCase().includes(query));$('games').innerHTML=list.map(g=>`<button class="game" data-id="${g.id}"><div class="art">${g.icon}</div><div class="info"><b>${g.name}</b><br><small>${g.cat}</small><div style="color:#b9a6ff;font-size:12px;margin-top:8px">PLAY NOW →</div></div></button>`).join('');$('count').textContent=list.length+' games';document.querySelectorAll('.game').forEach(b=>b.onclick=()=>openGame(+b.dataset.id))}
+const cats=['All',...groups.map(g=>g[0])];$('filters').innerHTML=cats.map(c=>`<button class="${c==='All'?'active':''}" data-cat="${c}">${c}</button>`).join('');$('sort').innerHTML+=groups.map(g=>`<option>${g[0]}</option>`).join('');
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));$('sort').value=filter==='All'?'all':filter;render()});
+$('sort').onchange=()=>{filter=$('sort').value==='all'?'All':$('sort').value;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x.dataset.cat===filter));render()};
+$('search').oninput=()=>{query=$('search').value.toLowerCase();render()};
+$('random').onclick=()=>openGame(Math.floor(Math.random()*games.length));
+function stop(){clearInterval(timer);active=false}
+function openGame(id){current=games[id];played.add(id);$('library').classList.add('hidden');$('playArea').classList.remove('hidden');$('gameTitle').textContent=current.icon+' '+current.name;$('category').textContent=current.cat;$('personalBest').textContent='Best: '+(best[id]||0);$('played').textContent=played.size;reset()}
+function reset(){stop();score=0;$('score').textContent='Score: 0';$('message').textContent='Ready when you are!';$('instructions').textContent='Press start to play this mini-game.';$('stage').innerHTML='<div class="big">'+current.icon+'</div><div>Ready for a challenge?</div>'}
+$('back').onclick=()=>{stop();$('playArea').classList.add('hidden');$('library').classList.remove('hidden')};
+$('restart').onclick=start;
+function finish(msg){stop();best[current.id]=Math.max(best[current.id]||0,score);$('personalBest').textContent='Best: '+best[current.id];$('best').textContent=Math.max(0,...Object.values(best));$('message').textContent=msg+' Final score: '+score;updateRecords()}
+function updateScore(){ $('score').textContent='Score: '+score}
+function updateRecords(){$('records').innerHTML=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([id,s])=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${games[+id].name}</span><b>${s}</b></div>`).join('')||'Play a game to start your records.'}
+function addButton(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('stage').appendChild(b);return b}
+function start(){stop();score=0;updateScore();active=true;let mode=current.id%5;
+if(mode===0){$('instructions').textContent='Tap as many times as possible in 15 seconds.';$('stage').innerHTML='<div class="big">⚡</div>';addButton('TAP ME!',()=>{if(active){score++;updateScore()}});let t=15;let clock=document.createElement('p');clock.textContent=t+' seconds';$('stage').appendChild(clock);timer=setInterval(()=>{clock.textContent=--t+' seconds';if(t<=0)finish('Time is up!')},1000)}
+else if(mode===1){$('instructions').textContent='Solve 10 quick math questions.';let n=0;function ask(){if(n===10){finish('Quiz complete!');return}let a=2+Math.floor(Math.random()*18),b=1+Math.floor(Math.random()*12),op=Math.random()<.5?'+':'×',ans=op==='+'?a+b:a*b,opts=[ans,ans+1,Math.max(0,ans-2),ans+5].sort(()=>Math.random()-.5);$('stage').innerHTML=`<div class="big">${a} ${op} ${b} = ?</div><div id="answers" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div><small>Question ${n+1}/10</small>`;opts.forEach(v=>{let b=addButton(v,()=>{n++;if(v===ans)score+=10;updateScore();ask()});$('answers').appendChild(b)})}ask()}
+else if(mode===2){$('instructions').textContent='Pick a safe lane. Avoid the meteor!';let lane=1,rock=Math.floor(Math.random()*3);function draw(){ $('stage').innerHTML=`<div class="big">☄️</div><div style="font-size:30px">${[0,1,2].map(i=>i===rock?'💥　':'　　').join('')}</div><div class="big">${['　','　','　'].map((x,i)=>i===lane?'🚀':'▫️').join('　')}</div><div id="lanes" style="display:flex;gap:8px"></div>`;[0,1,2].forEach(i=>{let b=document.createElement('button');b.textContent='Lane '+(i+1);b.className='secondary';b.onclick=()=>{if(!active)return;if(i===rock){finish('Meteor hit!');return}lane=i;score+=5;updateScore();rock=Math.floor(Math.random()*3);draw()};$('lanes').appendChild(b)})}draw()}
+else if(mode===3){$('instructions').textContent='Remember the emoji sequence, then repeat it.';let icons=['🍎','🚀','🏀','🐶','⭐','🎮'],seq=Array.from({length:4},()=>icons[Math.floor(Math.random()*icons.length)]);$('stage').innerHTML=`<div>Memorize these:</div><div class="big">${seq.join(' ')}</div>`;timer=setTimeout(()=>{if(!active)return;let answer=[];$('stage').innerHTML='<div>Repeat the sequence!</div><div id="choices" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div><div id="answer"></div>';icons.forEach(v=>{let b=document.createElement('button');b.textContent=v;b.className='secondary';b.style.fontSize='25px';b.onclick=()=>{answer.push(v);$('answer').textContent=answer.join(' ');if(answer.length===4){if(answer.every((x,i)=>x===seq[i])){score=40;updateScore();finish('Perfect memory!')}else finish('Sequence incorrect!')}};$('choices').appendChild(b)})},2200)}
+else{$('instructions').textContent='Wait until GO appears, then tap as fast as you can.';$('stage').textContent='Wait for GO…';timer=setTimeout(()=>{if(!active)return;let then=Date.now();$('stage').innerHTML='';addButton('GO! TAP NOW!',()=>{if(!active)return;let ms=Date.now()-then;score=Math.max(0,100-Math.floor(ms/10));updateScore();finish('Reaction time: '+ms+' ms!')})},1500+Math.random()*2500)}
+}
+render();
+</script>
+</body></html>
